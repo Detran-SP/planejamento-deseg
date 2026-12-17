@@ -39,6 +39,7 @@ button{cursor:pointer}
     <button id="bMore" type="button" class="edit-only">+ 30 dias</button>
     <button id="bProj" type="button" class="edit-only">+ Projeto</button>
     <button id="bExp" type="button">Exportar</button>
+    <button id="bPwd" type="button" hidden>Alterar senha</button>
     <button id="bOut" type="button" hidden>Sair</button>
   </div>
   <p id="msg" role="status"></p>
@@ -135,11 +136,13 @@ button{cursor:pointer}
 #login h2{margin:0 0 4px;font-size:20px;line-height:1.25}
 #login p{margin:6px 0;color:#555;font-size:14px}
 #login .row2{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-#login input{flex:1 1 220px;border:1px solid #bdbdbd;border-radius:6px;padding:9px 10px;font-size:16px}
+#login .f input{border:1px solid #bdbdbd;border-radius:6px;padding:9px 10px;font-size:16px}
 #login button{border:0;background:#005CA8;color:#fff;border-radius:6px;padding:9px 16px;font-weight:600;min-height:42px}
 #lmsg{min-height:20px;font-weight:600}
+#pwd{position:fixed;inset:0;background:rgba(0,0,0,.3);display:grid;place-items:center;z-index:70;padding:16px}#pwd[hidden]{display:none}
 </style>
-<div id="login" hidden><form id="lform"><h2>Divisão de Estudos para Segurança no Trânsito</h2><p>Entre com o seu e-mail institucional. Você vai receber um link de acesso por e-mail.</p><div class="row2"><input id="lmail" type="email" autocomplete="email" placeholder="nome@detran.sp.gov.br" required aria-label="E-mail institucional"><button type="submit">Enviar link</button></div><p id="lmsg" role="status"></p></form></div>
+<div id="login" hidden><form id="lform"><h2>Divisão de Estudos para Segurança no Trânsito</h2><p>Entre com o seu e-mail institucional e a sua senha.</p><label class="f">E-mail<input id="lmail" type="email" autocomplete="username" placeholder="nome@detran.sp.gov.br" required></label><label class="f">Senha<input id="lpass" type="password" autocomplete="current-password" required></label><div class="row2"><button type="submit">Entrar</button></div><p id="lmsg" role="status"></p></form></div>
+<div id="pwd" hidden><form class="box" id="pform"><h3>Alterar senha</h3><label class="f">Nova senha (mínimo de 10 caracteres)<input id="p1" type="password" autocomplete="new-password" minlength="10" required></label><label class="f">Repita a nova senha<input id="p2" type="password" autocomplete="new-password" minlength="10" required></label><p id="pmsg" class="mut" role="status"></p><div class="bt"><button type="submit" class="pri">Salvar senha</button><button type="button" id="pCancel">Cancelar</button></div></form></div>
 <aside id="card" hidden aria-label="Card do projeto"></aside>
 <div id="dlg" hidden></div>
 
@@ -483,10 +486,10 @@ function listen(){
 }
 function onSession(session){
  const u=session&&session.user;
- if(!u){user=null;started=false;if(chan){db.removeChannel(chan);chan=null}$('login').hidden=false;$('bOut').hidden=true;return}
+ if(!u){user=null;started=false;if(chan){db.removeChannel(chan);chan=null}$('login').hidden=false;$('bOut').hidden=true;$('bPwd').hidden=true;return}
  const mail=String(u.email||'').toLowerCase();
- if(!mail.endsWith('@'+DOM)){$('login').hidden=false;$('lmsg').textContent='Este e-mail não tem acesso. Use um e-mail @'+DOM+'.';db.auth.signOut();return}
- user=u;$('login').hidden=true;$('bOut').hidden=false;$('bOut').title='Conectado como '+u.email;
+ if(!mail.endsWith('@'+DOM)){$('login').hidden=false;$('lmsg').textContent='Este e-mail não tem acesso.';db.auth.signOut();return}
+ user=u;$('login').hidden=true;$('bOut').hidden=false;$('bPwd').hidden=false;$('bOut').title='Conectado como '+u.email;
  if(/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  if(started)return;started=true;
  loadT=setTimeout(()=>{if(!S.loaded)setMsg('Ainda não foi possível carregar o planejamento. Verifique a conexão; os dados aparecem assim que chegarem.',true)},10000);
@@ -494,11 +497,23 @@ function onSession(session){
 }
 $('lform').addEventListener('submit',async e=>{
  e.preventDefault();if(!db)return;
- const m=$('lmail').value.trim().toLowerCase();
+ const m=$('lmail').value.trim().toLowerCase(),pw=$('lpass').value;
  if(!m.endsWith('@'+DOM)){$('lmsg').textContent='Use o seu e-mail @'+DOM+'.';return}
- $('lmsg').textContent='Enviando…';
- const {error}=await db.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});
- $('lmsg').textContent=error?'Não foi possível enviar o link: '+error.message:'Pronto. Abra o link que chegou no seu e-mail, neste mesmo navegador (confira também o spam).';
+ $('lmsg').textContent='Entrando…';
+ const {error}=await db.auth.signInWithPassword({email:m,password:pw});
+ if(error){$('lmsg').textContent=/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message;return}
+ $('lpass').value='';$('lmsg').textContent='';
+});
+$('bPwd').onclick=()=>{$('pform').reset();$('pmsg').textContent='';$('pwd').hidden=false;$('p1').focus()};
+$('pCancel').onclick=()=>{$('pwd').hidden=true};
+$('pform').addEventListener('submit',async e=>{
+ e.preventDefault();const a=$('p1').value,b=$('p2').value;
+ if(a.length<10){$('pmsg').textContent='Use pelo menos 10 caracteres.';return}
+ if(a!==b){$('pmsg').textContent='As duas senhas não são iguais.';return}
+ $('pmsg').textContent='Salvando…';
+ const {error}=await db.auth.updateUser({password:a});
+ if(error){$('pmsg').textContent='Não foi possível alterar: '+error.message;return}
+ $('pwd').hidden=true;flash('Senha alterada.');
 });
 $('bOut').onclick=()=>db&&db.auth.signOut();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user&&S.loaded)reload()});
