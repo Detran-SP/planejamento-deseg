@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Divisão de Estudos para Segurança no Trânsito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--L:300px;--hd:#595959;--pj:#C0C0C0;--we:#E4E4E4;--line:#E6E6E6;--ink:#1f1f1f;--mut:#666;--P:repeating-linear-gradient(135deg,#B3B3B3 0 2px,#ECECEC 2px 5px);--R:#005CA8;--A:#004077;--L2:#D3A1FA;--E:#A4CFED;--I:#390077}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.45 'Open Sans',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #005CA8;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<style>
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 14px;border-bottom:1px solid #d6d6d6;background:#fff;flex:none}
+#top h1{margin:0;font-size:18px;font-weight:700;line-height:1.2}
+#pal{display:flex;flex-wrap:wrap;gap:6px}
+.sw{border:1px solid transparent;border-radius:6px;padding:5px 11px;font-size:13px;font-weight:600;min-height:34px;line-height:1.2}
+.sw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #1f1f1f}
+.sw[data-k=""]{background:#fff;border-color:#9a9a9a;color:#333}
+#tools{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+#tools button{border:1px solid #b9b9b9;background:#fff;border-radius:6px;padding:5px 12px;min-height:34px;font-size:13px;font-weight:600}
+#tools button:hover{background:#f3f3f3}
+#msg{flex-basis:100%;margin:0;font-size:12px;color:var(--mut);min-height:0}
+#msg:empty{display:none}
+#msg.bad{color:#9b1c1c;font-weight:600}
+.ro #pal{opacity:.45;pointer-events:none}
+.ro .edit-only{display:none}
+</style>
+<header id="top">
+  <h1>Divisão de Estudos para Segurança no Trânsito</h1>
+  <div id="pal" role="toolbar" aria-label="Pincel de status"></div>
+  <div id="tools">
+    <button id="bToday" type="button">Hoje</button>
+    <button id="bMore" type="button" class="edit-only">+ 30 dias</button>
+    <button id="bProj" type="button" class="edit-only">+ Projeto</button>
+    <button id="bExp" type="button">Exportar</button>
+    <button id="bOut" type="button" hidden>Sair</button>
+  </div>
+  <p id="msg" role="status"></p>
+</header>
+
+<style>
+#g{flex:1;overflow:auto;position:relative;background:#fff}
+#inner{position:relative;min-width:100%}
+#hd{position:sticky;top:0;z-index:30;background:var(--hd);color:#fff}
+.hr{display:flex;height:22px}
+.hl{position:sticky;left:0;z-index:2;flex:none;width:var(--L);background:var(--hd);display:flex;align-items:center;border-right:1px solid #777}
+.hl .n{flex:1;padding:0 8px;font-weight:600;font-size:12px}
+.hl .d{width:64px;text-align:center;font-weight:600;font-size:12px}
+.hdays{position:relative;flex:none;height:22px}
+.mo{position:absolute;top:0;height:22px;line-height:22px;padding-left:5px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;border-left:1px solid rgba(255,255,255,.35)}
+.dn{position:absolute;top:0;width:24px;height:22px;padding:0;border:0;background:none;color:#fff;font-size:11px}
+.dn:hover{background:rgba(255,255,255,.14)}
+.dn.hol{font-weight:700;background:rgba(255,255,255,.16)}
+.dn.td{color:#9FD8FF;font-weight:700}
+#bd{position:relative;padding-bottom:48px}
+#cols{position:absolute;top:0;bottom:0;left:var(--L);background:repeating-linear-gradient(90deg,transparent 0 23px,#EFEFEF 23px 24px)}
+.we{position:absolute;top:0;bottom:0;width:24px;background:var(--we)}
+.blk{position:relative;z-index:1}
+.blk.done{opacity:.45}
+.row{display:flex;position:relative}
+.lab{position:sticky;left:0;z-index:10;flex:none;width:var(--L);display:flex;align-items:center;background:#fff;border-bottom:1px solid var(--line);border-right:1px solid #cfcfcf}
+.lab .n{flex:1;height:100%;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:none;border:0;font-size:13px}
+.lab button.n:hover{text-decoration:underline}
+.lab .d{width:64px;flex:none;text-align:center;font-size:12px;color:var(--mut)}
+.trk{position:relative;flex:none;height:24px;border-bottom:1px solid var(--line)}
+.row.ac .lab{height:24px}
+.trk[data-a]{cursor:crosshair}
+.row.ok .lab .n{text-decoration:line-through;color:#7a7a7a}
+.row.pj .lab,.row.pj .trk{height:26px;background:var(--pj);color:#000;border-bottom-color:#a9a9a9}
+.row.pj .lab .n{font-weight:700;font-size:13.5px}
+.row.dv .trk{cursor:cell}
+.row.dv .lab .n{font-size:12px;color:var(--mut);font-style:italic}
+.m{position:absolute;top:2px;bottom:3px;width:22px;border-radius:2px;pointer-events:none}
+.dl{position:absolute;top:0;bottom:1px;width:24px;padding:2px;border-radius:4px;background:linear-gradient(135deg,#7B1FA2,#1E88E5);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:1}
+.dr{position:absolute;height:18px;border:1px solid #404040;background:#E6E6E6;color:#404040;font-size:12px;line-height:16px;padding:0 8px;border-radius:0 9px 9px 0;white-space:nowrap;text-align:left;z-index:3;overflow:hidden}
+.dr:hover{background:#d9d9d9}
+.ln{position:absolute;width:1px;background:#C4C4C4;z-index:2;pointer-events:none}
+.lo{position:absolute;width:5px;height:5px;border-radius:50%;background:#C4C4C4;z-index:2;pointer-events:none}
+.empty{position:sticky;left:0;z-index:5;margin:0;padding:24px 16px;color:var(--mut);width:min(100vw,560px)}
+@media (max-width:600px){:root{--L:190px}#top h1{font-size:16px;flex-basis:100%}#tools{margin-left:0}}
+</style>
+<main id="g"><div id="inner"><div id="hd"></div><div id="bd"><p class="empty">Carregando o planejamento…</p></div></div></main>
+
+<style>
+#card{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:#fff;box-shadow:-8px 0 28px rgba(0,0,0,.18);overflow:auto;padding:14px 18px 48px;z-index:50}
+#card[hidden],#dlg[hidden]{display:none}
+.ch{display:flex;gap:8px;align-items:center}
+.title{flex:1;font-size:19px;font-weight:700;border:0;border-bottom:1px solid #ddd;padding:4px 0;background:none}
+.x{border:0;background:none;font-size:26px;line-height:1;width:44px;height:44px;color:#555}
+.f{display:block;font-size:12px;font-weight:600;color:#555;margin:10px 0}
+.f input,.f textarea,.f select{display:block;width:100%;margin-top:4px;font-weight:400;color:var(--ink);border:1px solid #c9c9c9;border-radius:6px;padding:7px 9px;font-size:14px;background:#fff}
+.f textarea{resize:vertical}
+.chk{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13px;margin:8px 16px 4px 0;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:#005CA8}
+#card h3{font-size:14px;margin:22px 0 6px;padding-top:12px;border-top:1px solid #e3e3e3}
+.act{border:1px solid #dcdcdc;border-radius:8px;padding:10px 12px;margin:10px 0}
+.act.hi{border-color:#005CA8;box-shadow:0 0 0 2px #cfe3f5}
+.ah{display:flex;gap:4px;align-items:center}
+.an{flex:1;font-weight:700;border:0;border-bottom:1px dashed #ccc;padding:4px 0;background:none;font-size:14px}
+.ar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 14px}
+.f.in{margin:6px 0 0;width:150px}
+.ib{border:1px solid #cfcfcf;background:#fff;border-radius:6px;width:32px;height:32px;padding:0;color:#444}
+.ib:disabled{opacity:.35;cursor:default}
+.tags{margin:8px 0 2px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;margin:4px 5px 0 0}
+.tot{border:1px solid #8a8a8a;color:#333;background:#fff}
+.tP{background:var(--P);color:#1f1f1f}.tR{background:var(--R);color:#fff}.tA{background:var(--A);color:#fff}.tL{background:var(--L2);color:#1f1f1f}.tE{background:var(--E);color:#1f1f1f}.tI{background:var(--I);color:#fff}
+.lnk{border:0;background:none;color:#9b1c1c;font-size:12px;font-weight:600;padding:6px 0}
+.del{display:grid;grid-template-columns:132px minmax(0,1fr) 32px;gap:6px;margin:8px 0;align-items:center}
+.del select{grid-column:1/3}
+.del input,.del select{border:1px solid #c9c9c9;border-radius:6px;padding:6px 8px;font-size:13px;background:#fff;width:100%}
+.add{border:1px dashed #9a9a9a;background:#fafafa;border-radius:6px;padding:7px 12px;font-weight:600;font-size:13px;margin-top:4px}
+.danger{margin-top:28px;padding-top:12px;border-top:1px solid #eee}
+.danger button{border:1px solid #d6a3a3;background:#fff;color:#9b1c1c;border-radius:6px;padding:6px 12px;font-weight:600;font-size:13px}
+.mut{color:var(--mut);font-size:13px}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.3);display:grid;place-items:center;z-index:60;padding:16px}
+.box{background:#fff;border-radius:10px;padding:16px 18px;width:min(420px,100%);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.box h3{margin:0 0 6px;font-size:16px}
+.bt{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.bt button{border:1px solid #b9b9b9;background:#fff;border-radius:6px;padding:7px 14px;font-weight:600;min-height:36px}
+.bt .pri{background:#005CA8;border-color:#005CA8;color:#fff}
+.bt .warn{color:#9b1c1c;border-color:#d6a3a3}
+@media (pointer:coarse){.f input,.f textarea,.f select,.del input,.del select{font-size:16px}}
+</style>
+<style>
+#login{position:fixed;inset:0;z-index:80;background:#595959;display:grid;place-items:center;padding:16px}
+#login[hidden]{display:none}
+#login form{background:#fff;border-radius:12px;padding:24px 24px 20px;width:min(440px,100%);box-shadow:0 16px 50px rgba(0,0,0,.3)}
+#login h2{margin:0 0 4px;font-size:20px;line-height:1.25}
+#login p{margin:6px 0;color:#555;font-size:14px}
+#login .row2{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#login input{flex:1 1 220px;border:1px solid #bdbdbd;border-radius:6px;padding:9px 10px;font-size:16px}
+#login button{border:0;background:#005CA8;color:#fff;border-radius:6px;padding:9px 16px;font-weight:600;min-height:42px}
+#lmsg{min-height:20px;font-weight:600}
+</style>
+<div id="login" hidden><form id="lform"><h2>Divisão de Estudos para Segurança no Trânsito</h2><p>Entre com o seu e-mail institucional. Você vai receber um link de acesso por e-mail.</p><div class="row2"><input id="lmail" type="email" autocomplete="email" placeholder="nome@detran.sp.gov.br" required aria-label="E-mail institucional"><button type="submit">Enviar link</button></div><p id="lmsg" role="status"></p></form></div>
+<aside id="card" hidden aria-label="Card do projeto"></aside>
+<div id="dlg" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+{
+const W=24, DW=64;
+const LEFT=()=>innerWidth<=600?190:300;
+const CODES=[
+ {k:'P',t:'Planejado',fg:'#1f1f1f',v:'--P'},
+ {k:'R',t:'Realizado',fg:'#fff',v:'--R'},
+ {k:'A',t:'Realizado adiantado',fg:'#fff',v:'--A'},
+ {k:'L',t:'Realizado atrasado',fg:'#1f1f1f',v:'--L2'},
+ {k:'E',t:'Entrega antecipada',fg:'#1f1f1f',v:'--E'},
+ {k:'I',t:'Início atrasado',fg:'#fff',v:'--I'},
+ {k:'',t:'Apagar',fg:'#333',v:''}];
+const VAR={};CODES.forEach(c=>{if(c.k)VAR[c.k]=c.v});
+const RAW={projects:{},acts:{},dels:{},cfg:null};
+const S={projects:{},acts:{},dels:{},cfg:null,loaded:false};
+const got={projects:false,acts:false,dels:false,cfg:false};
+const pend={}, Q={};
+let db=null, RO=false, brush='R', open=null, days=[], dayIdx={}, paint=null, raf=0, needRender=false, scrolled=false, cardStale=false, flashT=0, loadT=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const toD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const fmt=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+const addD=(s,n)=>{const d=toD(s);d.setUTCDate(d.getUTCDate()+n);return fmt(d)};
+const nw=new Date(), TODAY=nw.getFullYear()+'-'+pad(nw.getMonth()+1)+'-'+pad(nw.getDate());
+const br=s=>isDate(s)?s.slice(8,10)+'/'+s.slice(5,7):'';
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=x=>Number.isFinite(+x)?+x:0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function cfg(){const c=S.cfg||{};const start=isDate(c.start)?c.start:addD(TODAY,-30);let end=isDate(c.end)?c.end:addD(TODAY,150);if(end<start)end=addD(start,60);if((toD(end)-toD(start))/864e5>1500)end=addD(start,1500);return{start,end,holidays:Array.isArray(c.holidays)?c.holidays.filter(isDate):[]}}
+
+function setMsg(t,bad){const m=$('msg');m.textContent=t||'';m.className=bad?'bad':''}
+function flash(t,bad){setMsg(t,bad);clearTimeout(flashT);flashT=setTimeout(()=>{if($('msg').textContent===t)setMsg(RO?'Modo somente leitura: você pode consultar, mas não editar.':'')},4500)}
+
+/* ---------- paleta ---------- */
+function renderPal(){
+ $('pal').innerHTML=CODES.map((c,i)=>`<button type="button" class="sw${brush===c.k?' on':''}" data-k="${c.k}" aria-pressed="${brush===c.k}" title="Tecla ${i+1}" style="${c.k?`background:var(${c.v});color:${c.fg}`:''}">${c.t}</button>`).join('');
+}
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;brush=b.dataset.k;renderPal()});
+
+/* ---------- dados derivados ---------- */
+const projList=()=>Object.values(S.projects).sort((a,b)=>(!!a.done-!!b.done)||(num(a.order)-num(b.order))||String(a.name).localeCompare(String(b.name)));
+const actsOf=pid=>Object.values(S.acts).filter(a=>a.pid===pid).sort((a,b)=>num(a.order)-num(b.order));
+const delsOf=pid=>Object.values(S.dels).filter(d=>d.pid===pid&&isDate(d.date)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+const cv=document.createElement('canvas').getContext('2d');
+function tw(t){cv.font="12px 'Open Sans', sans-serif";return cv.measureText(String(t)).width}
+
+function rebuild(){
+ for(const c of ['projects','acts','dels'])S[c]={...RAW[c]};
+ S.cfg=RAW.cfg;
+ for(const [path,{data,op}] of Object.entries(pend)){
+  const [c,id]=path.split('/');
+  if(c==='config'){if(op!=='del')S.cfg=data;continue}
+  if(op==='del')delete S[c][id];else S[c][id]={...data,id};
+ }
+}
+
+/* ---------- Gantt ---------- */
+function marksHTML(a){
+ let h='';const m=a.marks&&typeof a.marks==='object'?a.marks:{};
+ for(const d in m){const i=dayIdx[d],k=m[d];if(i==null||!VAR[k])continue;h+=`<i class="m" style="left:${i*W+1}px;background:var(${VAR[k]})"></i>`}
+ if(isDate(a.deadline)&&dayIdx[a.deadline]!=null)h+=`<i class="dl" style="left:${dayIdx[a.deadline]*W}px"></i>`;
+ return h;
+}
+function mspan(m,a,b){return `<span class="mo" style="left:${a*W}px;width:${(b-a)*W}px">${MES[+m.slice(5)-1]} ${m.slice(0,4)}</span>`}
+function blockHTML(p,TW,L){
+ const as=actsOf(p.id),ds=delsOf(p.id);
+ let y=0,rows='',links='';const ay={};
+ rows+=`<div class="row pj"><div class="lab"><button type="button" class="n" data-open="${esc(p.id)}" title="Abrir card do projeto">${esc(p.name)}</button></div><div class="trk" style="width:${TW}px"></div></div>`;y+=26;
+ for(const a of as){
+  rows+=`<div class="row ac${a.done?' ok':''}"><div class="lab"><button type="button" class="n" data-open="${esc(p.id)}" data-a="${esc(a.id)}" title="${esc(a.name)}">${esc(a.name)}</button><span class="d">${br(a.deadline)}</span></div><div class="trk" data-a="${esc(a.id)}" style="width:${TW}px">${marksHTML(a)}</div></div>`;
+  ay[a.id]=y+12;y+=24;
+ }
+ const lanes=[],placed=[];
+ for(const d of ds){const i=dayIdx[d.date];if(i==null)continue;const x=i*W+W/2,w=Math.ceil(tw(d.text))+19;let l=0;while(lanes[l]!=null&&lanes[l]>x-3)l++;lanes[l]=x+w;placed.push({d,x,w,l})}
+ const dh=Math.max(1,lanes.length)*22+6;
+ rows+=`<div class="row dv"><div class="lab"><span class="n">Entregas</span></div><div class="trk" data-dv="${esc(p.id)}" style="width:${TW}px;height:${dh}px" title="Clique num dia para registrar uma entrega">${placed.map(o=>`<button type="button" class="dr" data-del="${esc(o.d.id)}" style="left:${o.x}px;top:${3+o.l*22}px;width:${o.w}px" title="${esc(br(o.d.date)+': '+o.d.text)}">${esc(o.d.text)}</button>`).join('')}</div></div>`;
+ for(const o of placed){const a0=ay[o.d.aid];if(a0==null)continue;const bot=y+3+o.l*22;links+=`<div class="ln" style="left:${L+o.x}px;top:${a0}px;height:${bot-a0}px"></div><div class="lo" style="left:${L+o.x-2}px;top:${a0-2}px"></div>`}
+ return `<section class="blk${p.done?' done':''}">${rows}${links}</section>`;
+}
+function render(){
+ const c=cfg(),L=LEFT();days=[];dayIdx={};
+ for(let d=c.start;d<=c.end;d=addD(d,1)){dayIdx[d]=days.length;days.push(d)}
+ const n=days.length,hol=new Set(c.holidays),TW=n*W;
+ $('inner').style.width=(L+TW)+'px';
+ let months='',cur='',si=0;
+ days.forEach((d,i)=>{const m=d.slice(0,7);if(m!==cur){if(cur)months+=mspan(cur,si,i);cur=m;si=i}});if(cur)months+=mspan(cur,si,n);
+ const nums=days.map((d,i)=>`<button type="button" class="dn${d===TODAY?' td':''}${hol.has(d)?' hol':''}" style="left:${i*W}px" data-d="${d}" title="${br(d)}${hol.has(d)?' (feriado)':''}: clique para marcar ou desmarcar como feriado">${+d.slice(8)}</button>`).join('');
+ $('hd').innerHTML=`<div class="hr"><div class="hl"></div><div class="hdays" style="width:${TW}px">${months}</div></div><div class="hr"><div class="hl"><span class="n">Etapa</span><span class="d">Prazo</span></div><div class="hdays" style="width:${TW}px">${nums}</div></div>`;
+ const cols=days.map((d,i)=>{const wd=toD(d).getUTCDay();return(wd===0||wd===6||hol.has(d))?`<div class="we" style="left:${i*W}px"></div>`:''}).join('');
+ const ps=projList();
+ let html=`<div id="cols" style="width:${TW}px">${cols}</div>`;
+ if(!ps.length)html+=`<p class="empty">${S.loaded?'Nenhum projeto ainda. Use “+ Projeto” para começar.':'Carregando o planejamento…'}</p>`;
+ for(const p of ps)html+=blockHTML(p,TW,L);
+ $('bd').innerHTML=html;
+}
+function toToday(){const i=dayIdx[TODAY];if(i==null)return;const g=$('g');g.scrollLeft=Math.max(0,i*W-(g.clientWidth-LEFT())/3)}
+function schedule(){
+ if(paint){needRender=true;return}
+ if(raf)return;
+ raf=requestAnimationFrame(()=>{raf=0;needRender=false;rebuild();render();refreshCard();if(S.loaded&&!scrolled){scrolled=true;toToday()}});
+}
+addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(schedule,150)});
+
+/* ---------- gravação ---------- */
+function save(path,data,op='set'){
+ if(RO||!db){flash('Modo somente leitura: a alteração não foi salva.',true);return false}
+ if(!S.loaded){flash('Aguarde o planejamento terminar de carregar.');return false}
+ pend[path]={data,op};
+ const q=Q[path]||(Q[path]={busy:false,next:null});q.next={data,op};
+ if(!q.busy)run(path);
+ schedule();return true;
+}
+async function doWrite(path,op,data){
+ const r=op==='del'?await db.from('docs').delete().eq('path',path):await db.from('docs').upsert({path,data},{onConflict:'path'});
+ if(r.error){const m=r.error.message||'';const e={message:m};e.code=(r.error.code==='42501'||/row-level security|permission/i.test(m))?'invalid_argument':(!r.status||r.status>=500)?'unavailable':'other';throw e}
+ applyRow(path,op==='del'?null:data);
+}
+async function run(path){
+ const q=Q[path];q.busy=true;
+ while(q.next){
+  const {data,op}=q.next;q.next=null;
+  try{await doWrite(path,op,data)}
+  catch(e){
+   if(e&&e.code==='unavailable'){await sleep(700+Math.random()*900);try{await doWrite(path,op,data)}catch(e2){fail(e2)}}
+   else fail(e);
+  }
+ }
+ q.busy=false;delete pend[path];schedule();
+}
+function fail(e){
+ const c=e&&e.code;
+ if(c==='invalid_argument'){RO=true;document.body.classList.add('ro');setMsg('Sem permissão para editar: você está no modo somente leitura.',true);schedule()}
+ else if(c==='quota_exceeded')setMsg('O banco do planejamento está cheio. Exclua itens antigos para continuar.',true);
+ else setMsg('Não foi possível salvar a última alteração. Tente de novo.',true);
+}
+function upd(col,id,patch){const cur=S[col][id];if(!cur)return;const nd={...cur,...patch};delete nd.id;save(col+'/'+id,nd)}
+function saveCfg(patch){const nd={...cfg(),...patch};save('config/main',nd)}
+
+/* ---------- pincel ---------- */
+const idxAt=(t,e)=>Math.floor((e.clientX-t.getBoundingClientRect().left)/W);
+function apply(i){
+ const p=paint;i=Math.max(0,Math.min(days.length-1,i));
+ const a=Math.min(p.last,i),b=Math.max(p.last,i);
+ for(let j=a;j<=b;j++){const d=days[j];if(p.mode)p.marks[d]=p.mode;else delete p.marks[d]}
+ p.last=i;const act=S.acts[p.aid];if(act)p.t.innerHTML=marksHTML({...act,marks:p.marks});
+}
+function commit(){
+ const p=paint;paint=null;const a=S.acts[p.aid];
+ if(a&&JSON.stringify(a.marks||{})!==JSON.stringify(p.marks)){const nd={...a,marks:p.marks};delete nd.id;save('acts/'+p.aid,nd)}
+ if(needRender)schedule();
+}
+$('bd').addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ const t=e.target.closest('.trk[data-a]');if(!t)return;
+ if(RO){flash('Modo somente leitura.');return}
+ const a=S.acts[t.dataset.a];if(!a)return;
+ const i=idxAt(t,e);if(!days[i])return;
+ e.preventDefault();
+ const marks={...(a.marks&&typeof a.marks==='object'?a.marks:{})};
+ const mode=(brush&&marks[days[i]]!==brush)?brush:'';
+ paint={aid:a.id,t,marks,mode,last:i};apply(i);
+});
+addEventListener('pointermove',e=>{if(paint)apply(idxAt(paint.t,e))});
+addEventListener('pointerup',()=>{if(paint)commit()});
+addEventListener('pointercancel',()=>{if(paint)commit()});
+
+$('bd').addEventListener('click',e=>{
+ const dr=e.target.closest('.dr');if(dr){openDel(S.dels[dr.dataset.del],false);return}
+ const ob=e.target.closest('[data-open]');if(ob){openCard(ob.dataset.open,ob.dataset.a||null);return}
+ const dv=e.target.closest('.trk[data-dv]');
+ if(dv&&e.target===dv){if(RO){flash('Modo somente leitura.');return}const i=idxAt(dv,e);if(days[i])openDel({pid:dv.dataset.dv,date:days[i],text:'',aid:''},true)}
+});
+$('hd').addEventListener('click',e=>{
+ const b=e.target.closest('.dn');if(!b)return;
+ if(RO){flash('Modo somente leitura.');return}
+ const h=new Set(cfg().holidays);h.has(b.dataset.d)?h.delete(b.dataset.d):h.add(b.dataset.d);
+ saveCfg({holidays:[...h].sort()});
+});
+
+/* ---------- barra ---------- */
+$('bToday').onclick=toToday;
+$('bMore').onclick=()=>saveCfg({end:addD(cfg().end,30)});
+$('bProj').onclick=()=>{
+ const id=uid('p'),order=Math.max(-1,...Object.values(S.projects).map(p=>num(p.order)))+1;
+ if(save('projects/'+id,{name:'Novo projeto',order,done:false,desc:'',resp:'',notes:''})){open={pid:id,focusName:true};schedule()}
+};
+$('bExp').onclick=()=>{
+ const data={exportado_em:new Date().toISOString(),configuracao:cfg(),projetos:projList().map(p=>({...p,atividades:actsOf(p.id),entregas:delsOf(p.id)}))};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='planejamento_DEST_'+TODAY+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+
+/* ---------- card ---------- */
+function openCard(pid,aid){open={pid,aid};cardStale=false;renderCard()}
+function tags(a){
+ const c={P:0,R:0,A:0,L:0,E:0,I:0};for(const v of Object.values(a.marks||{}))if(v in c)c[v]++;
+ const dd=n=>n===1?'1 dia':n+' dias',pl=(n,s,p)=>n===1?s:p;
+ const plan=c.P+c.R+c.E+c.I;
+ const T=[['R',n=>`${dd(n)} ${pl(n,'realizado','realizados')} conforme o planejado`],['A',n=>`${dd(n)} ${pl(n,'realizado','realizados')} antes do previsto`],['L',n=>`${dd(n)} ${pl(n,'realizado','realizados')} com atraso`],['E',n=>`${dd(n)} ${pl(n,'liberado','liberados')} por entrega antecipada`],['I',n=>`${dd(n)} com início atrasado`],['P',n=>`${dd(n)} ainda ${pl(n,'planejado','planejados')}`]];
+ return `<span class="tag tot">${dd(plan)} ${pl(plan,'planejado','planejados')}</span>`+T.filter(([k])=>c[k]).map(([k,f])=>`<span class="tag t${k}">${f(c[k])}</span>`).join('');
+}
+function actCard(a,i,n,dis){return `<div class="act" data-act="${esc(a.id)}">
+ <div class="ah"><input class="an" data-f="name" value="${esc(a.name)}" aria-label="Nome da atividade"${dis}>${dis?'':`<button type="button" class="ib" data-mv="-1"${i?'':' disabled'} aria-label="Subir atividade">↑</button><button type="button" class="ib" data-mv="1"${i<n-1?'':' disabled'} aria-label="Descer atividade">↓</button>`}</div>
+ <div class="ar"><label class="chk"><input type="checkbox" data-f="done"${a.done?' checked':''}${dis}> Concluída</label><label class="f in">Prazo<input type="date" data-f="deadline" value="${isDate(a.deadline)?a.deadline:''}"${dis}></label></div>
+ <div class="tags">${tags(a)}</div>
+ <label class="f">Descrição<textarea data-f="desc" rows="2"${dis}>${esc(a.desc)}</textarea></label>
+ ${dis?'':'<button type="button" class="lnk" data-rm="1">Excluir atividade</button>'}
+</div>`}
+function delCard(d,as,dis){return `<div class="del" data-dl="${esc(d.id)}">
+ <input type="date" data-f="date" value="${esc(d.date)}" aria-label="Data da entrega"${dis}>
+ <input data-f="text" value="${esc(d.text)}" aria-label="O que foi entregue"${dis}>
+ ${dis?'<span></span>':'<button type="button" class="ib" data-rmd="1" aria-label="Excluir entrega">×</button>'}
+ <select data-f="aid" aria-label="Atividade de origem"${dis}><option value="">Sem atividade de origem</option>${as.map(a=>`<option value="${esc(a.id)}"${a.id===d.aid?' selected':''}>${esc(a.name)}</option>`).join('')}</select>
+</div>`}
+function renderCard(){
+ const el=$('card');
+ if(!open){el.hidden=true;return}
+ const p=S.projects[open.pid];
+ if(!p){if(S.loaded&&!pend['projects/'+open.pid]){open=null;el.hidden=true}return}
+ const st=el.hidden?0:el.scrollTop;el.hidden=false;
+ const as=actsOf(p.id),ds=delsOf(p.id),dis=RO?' disabled':'';
+ el.innerHTML=`<div class="ch"><input class="title" id="cp-name" value="${esc(p.name)}" aria-label="Nome do projeto"${dis}><button type="button" class="x" id="cClose" aria-label="Fechar card">×</button></div>
+ <label class="chk"><input type="checkbox" id="cp-done"${p.done?' checked':''}${dis}> Projeto concluído</label>
+ <label class="f">Responsáveis<input id="cp-resp" value="${esc(p.resp)}"${dis}></label>
+ <label class="f">Descrição<textarea id="cp-desc" rows="4"${dis}>${esc(p.desc)}</textarea></label>
+ <label class="f">Notas e riscos<textarea id="cp-notes" rows="3"${dis}>${esc(p.notes)}</textarea></label>
+ <h3>Atividades</h3>${as.map((a,i)=>actCard(a,i,as.length,dis)).join('')||'<p class="mut">Nenhuma atividade.</p>'}
+ ${RO?'':'<button type="button" class="add" id="cAddAct">+ Atividade</button>'}
+ <h3>Entregas</h3>${ds.map(d=>delCard(d,as,dis)).join('')||'<p class="mut">Nenhuma entrega registrada.</p>'}
+ ${RO?'':'<button type="button" class="add" id="cAddDel">+ Entrega</button><div class="danger"><button type="button" id="cDelP">Excluir projeto</button></div>'}`;
+ el.scrollTop=st;
+ if(open.aid){const t=el.querySelector(`[data-act="${CSS.escape(open.aid)}"]`);if(t){t.classList.add('hi');t.scrollIntoView({block:'center'})}open.aid=null}
+ if(open.focusAct){const t=el.querySelector(`[data-act="${CSS.escape(open.focusAct)}"] .an`);if(t){t.focus();t.select();t.closest('.act').scrollIntoView({block:'center'});open.focusAct=null}}
+ if(open.focusName){const t=$('cp-name');t.focus();t.select();open.focusName=false}
+}
+function refreshCard(){
+ const el=$('card');if(!open){el.hidden=true;return}
+ const ae=document.activeElement;
+ if(!el.hidden&&el.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.type!=='checkbox'){
+  cardStale=true;
+  el.querySelectorAll('[data-act]').forEach(n=>{const a=S.acts[n.dataset.act],tg=n.querySelector('.tags');if(a&&tg)tg.innerHTML=tags(a)});
+  return;
+ }
+ cardStale=false;renderCard();
+}
+$('card').addEventListener('focusout',()=>setTimeout(()=>{if(cardStale&&!$('card').contains(document.activeElement))refreshCard()},0));
+$('card').addEventListener('change',e=>{
+ const t=e.target,p=open&&S.projects[open.pid];if(!p)return;
+ const val=t.type==='checkbox'?t.checked:t.value;
+ if(t.id&&t.id.startsWith('cp-')){const f=t.id.slice(3);const v=typeof val==='string'?val.trim():val;if(f==='name'&&!v){t.value=p.name;return}upd('projects',p.id,{[f]:v});return}
+ const ac=t.closest('[data-act]');
+ if(ac&&t.dataset.f){const f=t.dataset.f;let v=typeof val==='string'&&f==='name'?val.trim():val;if(f==='name'&&!v){t.value=S.acts[ac.dataset.act]?.name||'';return}upd('acts',ac.dataset.act,{[f]:v});return}
+ const dl=t.closest('[data-dl]');
+ if(dl&&t.dataset.f){const f=t.dataset.f;if(f==='date'&&!isDate(val))return;upd('dels',dl.dataset.dl,{[f]:f==='text'?String(val).trim():val})}
+});
+function arm(b,fn){if(b.dataset.armed){fn();return}b.dataset.armed='1';const o=b.textContent;b.textContent='Clique de novo para confirmar';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},3500)}
+$('card').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const p=open&&S.projects[open.pid];
+ if(b.id==='cClose'){open=null;refreshCard();return}
+ if(!p||RO)return;
+ if(b.id==='cAddAct'){const as=actsOf(p.id);const id=uid('a');const order=as.length?num(as[as.length-1].order)+1:Math.max(0,...Object.values(S.acts).map(a=>num(a.order)))+1;
+  if(save('acts/'+id,{pid:p.id,name:'Nova atividade',order,deadline:'',done:false,desc:'',marks:{}}))open.focusAct=id;return}
+ if(b.id==='cAddDel'){const d=dayIdx[TODAY]!=null?TODAY:cfg().start;save('dels/'+uid('d'),{pid:p.id,date:d,text:'Nova entrega',aid:''});return}
+ if(b.id==='cDelP'){arm(b,()=>{actsOf(p.id).forEach(a=>save('acts/'+a.id,null,'del'));delsOf(p.id).forEach(d=>save('dels/'+d.id,null,'del'));save('projects/'+p.id,null,'del');open=null;schedule()});return}
+ const ac=b.closest('[data-act]');
+ if(ac&&b.dataset.mv){const as=actsOf(p.id),i=as.findIndex(a=>a.id===ac.dataset.act),j=i+ +b.dataset.mv;if(i<0||j<0||j>=as.length)return;
+  const oi=num(as[i].order),oj=num(as[j].order),ni=oi===oj?oj+ +b.dataset.mv:oj;upd('acts',as[i].id,{order:ni});upd('acts',as[j].id,{order:oi});return}
+ if(ac&&b.dataset.rm){arm(b,()=>{const aid=ac.dataset.act;Object.values(S.dels).filter(d=>d.aid===aid).forEach(d=>upd('dels',d.id,{aid:''}));save('acts/'+aid,null,'del')});return}
+ const dl=b.closest('[data-dl]');
+ if(dl&&b.dataset.rmd){arm(b,()=>save('dels/'+dl.dataset.dl,null,'del'))}
+});
+
+/* ---------- popup de entrega ---------- */
+let dlgCur=null;
+function openDel(d,isNew){
+ if(!d)return;dlgCur={...d,isNew};
+ const as=actsOf(d.pid),dis=RO?' disabled':'';
+ $('dlg').innerHTML=`<form class="box" id="dlgF"><h3>${isNew?'Nova entrega':'Entrega'}</h3>
+ <label class="f">Data<input type="date" id="dDate" value="${esc(d.date)}"${dis}></label>
+ <label class="f">O que foi entregue<input id="dText" value="${esc(d.text)}"${dis}></label>
+ <label class="f">Atividade de origem<select id="dAid"${dis}><option value="">Sem atividade de origem</option>${as.map(a=>`<option value="${esc(a.id)}"${a.id===d.aid?' selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+ <div class="bt">${RO?'':'<button type="submit" class="pri">Salvar</button>'}${!isNew&&!RO?'<button type="button" id="dDel" class="warn">Excluir</button>':''}<button type="button" id="dCancel">${RO?'Fechar':'Cancelar'}</button></div></form>`;
+ $('dlg').hidden=false;(RO?$('dCancel'):$('dText')).focus();
+}
+function closeDlg(){$('dlg').hidden=true;$('dlg').innerHTML='';dlgCur=null}
+$('dlg').addEventListener('submit',e=>{
+ e.preventDefault();if(!dlgCur)return;
+ const text=$('dText').value.trim(),date=$('dDate').value;
+ if(!text){$('dText').focus();return}if(!isDate(date)){$('dDate').focus();return}
+ const id=dlgCur.isNew?uid('d'):dlgCur.id;
+ if(save('dels/'+id,{pid:dlgCur.pid,date,text,aid:$('dAid').value}))closeDlg();
+});
+$('dlg').addEventListener('click',e=>{
+ if(e.target.id==='dlg'||e.target.id==='dCancel'){closeDlg();return}
+ if(e.target.id==='dDel'&&dlgCur)arm(e.target,()=>{save('dels/'+dlgCur.id,null,'del');closeDlg()});
+});
+
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(!$('dlg').hidden)closeDlg();else if(open){open=null;refreshCard()}return}
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||!$('dlg').hidden)return;
+ const n=+e.key;if(n>=1&&n<=7){brush=CODES[n-1].k;renderPal()}
+});
+
+/* ---------- carregamento (Supabase) ---------- */
+const CFG=window.GANTT_CONFIG||{};
+const DOM=String(CFG.emailDomain||'detran.sp.gov.br').toLowerCase();
+let user=null,chan=null,started=false;
+function applyRow(path,data){
+ const i=String(path).indexOf('/');if(i<0)return;
+ const col=path.slice(0,i),id=path.slice(i+1);
+ if(col==='config'){if(id==='main')RAW.cfg=data&&typeof data==='object'?{...data}:null;return}
+ if(!['projects','acts','dels'].includes(col))return;
+ if(data&&typeof data==='object')RAW[col][id]={...data,id};else delete RAW[col][id];
+}
+async function loadAll(){
+ const rows=[];
+ for(let from=0;;from+=1000){const {data,error}=await db.from('docs').select('path,data').order('path').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+ RAW.projects={};RAW.acts={};RAW.dels={};RAW.cfg=null;
+ rows.forEach(r=>applyRow(r.path,r.data));
+ if(!S.loaded){S.loaded=true;clearTimeout(loadT);if(!RO)setMsg('')}
+ schedule();
+}
+async function reload(){try{await loadAll()}catch(e){setMsg('Não foi possível carregar o planejamento. '+((e&&e.message)||''),true)}}
+function listen(){
+ if(chan)db.removeChannel(chan);
+ chan=db.channel('docs-gantt').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{
+  if(p.eventType==='DELETE'){if(p.old&&p.old.path&&!pend[p.old.path])applyRow(p.old.path,null)}
+  else if(p.new&&p.new.path&&!pend[p.new.path])applyRow(p.new.path,p.new.data);
+  schedule();
+ }).subscribe(st=>{if(st==='SUBSCRIBED')reload()});
+}
+function onSession(session){
+ const u=session&&session.user;
+ if(!u){user=null;started=false;if(chan){db.removeChannel(chan);chan=null}$('login').hidden=false;$('bOut').hidden=true;return}
+ const mail=String(u.email||'').toLowerCase();
+ if(!mail.endsWith('@'+DOM)){$('login').hidden=false;$('lmsg').textContent='Este e-mail não tem acesso. Use um e-mail @'+DOM+'.';db.auth.signOut();return}
+ user=u;$('login').hidden=true;$('bOut').hidden=false;$('bOut').title='Conectado como '+u.email;
+ if(/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+ if(started)return;started=true;
+ loadT=setTimeout(()=>{if(!S.loaded)setMsg('Ainda não foi possível carregar o planejamento. Verifique a conexão; os dados aparecem assim que chegarem.',true)},10000);
+ reload();listen();
+}
+$('lform').addEventListener('submit',async e=>{
+ e.preventDefault();if(!db)return;
+ const m=$('lmail').value.trim().toLowerCase();
+ if(!m.endsWith('@'+DOM)){$('lmsg').textContent='Use o seu e-mail @'+DOM+'.';return}
+ $('lmsg').textContent='Enviando…';
+ const {error}=await db.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});
+ $('lmsg').textContent=error?'Não foi possível enviar o link: '+error.message:'Pronto. Abra o link que chegou no seu e-mail, neste mesmo navegador (confira também o spam).';
+});
+$('bOut').onclick=()=>db&&db.auth.signOut();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user&&S.loaded)reload()});
+async function boot(){
+ renderPal();render();
+ if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||/COLE_AQUI/.test(CFG.supabaseUrl+CFG.supabaseAnonKey)){RO=true;document.body.classList.add('ro');S.loaded=true;setMsg('Falta configurar o Supabase no arquivo config.js.',true);schedule();return}
+ if(!window.supabase){setMsg('Não foi possível carregar a biblioteca do Supabase. Recarregue a página.',true);return}
+ db=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+ db.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>onSession(session),0)});
+ const {data}=await db.auth.getSession();onSession(data&&data.session);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+}
+boot();
+}
+</script>
+</body></html>
