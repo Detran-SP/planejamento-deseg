@@ -14,19 +14,3 @@ O código deste repositório é público. Os dados do planejamento **não ficam 
 - **Exportar:** baixa uma cópia de segurança em JSON.
 
 Status disponíveis: Planejado, Realizado, Realizado adiantado, Realizado atrasado, Entrega antecipada e Início atrasado.
-
-## Configuração (feita uma vez)
-
-1. Crie um projeto gratuito em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, rode o arquivo [`supabase/schema.sql`](supabase/schema.sql). Ele cria a tabela e as regras de acesso por domínio de e-mail.
-3. Ainda no SQL Editor, rode o arquivo de dados iniciais, que é enviado separadamente e **não deve ser publicado aqui**.
-4. Em **Authentication > URL Configuration**, coloque o endereço do GitHub Pages em *Site URL* e em *Redirect URLs*.
-5. Em **Project Settings > API**, copie a *Project URL* e a chave *anon* (ou *publishable*) para o arquivo [`config.js`](config.js).
-6. Em **Settings > Pages** deste repositório, publique a partir da branch `main`, pasta raiz.
-
-### Observações
-
-- A chave *anon* pode ficar pública. Quem protege os dados são as regras do `schema.sql`.
-- O e-mail padrão do Supabase envia poucos links de acesso por hora. Para uma equipe grande, configure um SMTP próprio em *Authentication > Emails*. Depois do primeiro acesso, o login fica salvo no navegador.
-- O link de acesso precisa ser aberto no mesmo navegador em que foi pedido.
-- Para liberar outro domínio de e-mail, altere a função `is_equipe` no `schema.sql` e o campo `emailDomain` no `config.js`.
