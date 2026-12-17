@@ -35,6 +35,10 @@ drop trigger if exists docs_stamp on public.docs;
 create trigger docs_stamp before insert or update on public.docs
 for each row execute function public.docs_stamp();
 
+-- Permissão de acesso pela API (só para quem fez login; as regras abaixo filtram o domínio).
+revoke all on table public.docs from anon;
+grant select, insert, update, delete on table public.docs to authenticated;
+
 alter table public.docs enable row level security;
 
 drop policy if exists "equipe le" on public.docs;

@@ -3,7 +3,7 @@
 // A chave "anon" (ou "publishable") é pública por natureza: quem protege os dados
 // são as regras de acesso criadas pelo arquivo supabase/schema.sql.
 window.GANTT_CONFIG = {
-  supabaseUrl: "COLE_AQUI_A_URL_DO_PROJETO",
-  supabaseAnonKey: "COLE_AQUI_A_CHAVE_ANON",
+  supabaseUrl: "https://urzdgydkgpijhoknstic.supabase.co",
+  supabaseAnonKey: "sb_publishable_zTh-i47f3meZAP-l2grLuA_UDASiAkC",
   emailDomain: "detran.sp.gov.br"
 };
