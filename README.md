@@ -6,13 +6,14 @@ O código deste repositório é público. Os dados **não ficam aqui**: ficam nu
 
 ## Como usar
 
-- **Pincel:** escolha um status na barra superior e clique ou arraste sobre os dias de uma atividade. Clicar de novo com o mesmo status apaga a marcação. As teclas 1 a 8 trocam o pincel.
-- **Selecionar:** modo que não pinta. Arraste para selecionar dias de uma ou mais atividades; Ctrl+C copia, Ctrl+V cola a partir do dia selecionado e Delete apaga.
-- **Desfazer:** botão na barra superior ou Ctrl+Z.
-- **Projetos:** a seta ao lado do nome recolhe ou expande; as setas ↑ e ↓ (ao passar o mouse) mudam a ordem.
-- **Dias:** o próximo mês aparece sozinho ao rolar até o fim, ou pelo botão "+ mês". Clique no número do dia para marcar feriado.
-- **Entregas:** clique num dia da linha "Entregas" de um projeto. Cada entrega pode ser ligada à atividade que a gerou.
-- **Card do projeto:** clique no nome do projeto ou de uma atividade.
+- **Barra superior:** os botões redondos são, em ordem, Hoje, Desfazer, Selecionar, Novo projeto e Apagar (o nome aparece ao passar o mouse). Exportar, Alterar senha e Sair ficam no menu de três pontos.
+- **Pincel:** escolha um status e clique ou arraste sobre os dias de uma atividade. Clicar de novo com o mesmo status apaga a marcação. As teclas 1 a 6 trocam o status, 7 é Apagar e 8 é Selecionar. Para quem só consulta, os status servem de legenda.
+- **Selecionar:** não pinta. Arraste para selecionar dias; Ctrl+C copia, Ctrl+V cola a partir do dia selecionado e Delete apaga.
+- **Desfazer:** botão ou Ctrl+Z.
+- **Projetos:** a seta ao lado do nome recolhe ou expande (recolhido, a linha do projeto mostra a sombra dos dias marcados); as setas ↑ e ↓ mudam a ordem.
+- **Dias:** o próximo mês aparece ao rolar até o fim, ou pelo botão "+ mês". Clique no número do dia para marcar feriado.
+- **Entregas:** clique num dia da linha "Entregas" de um projeto e ligue a entrega à atividade que a gerou. No card, as entregas aparecem dentro da atividade.
+- **Card do projeto:** clique no nome do projeto ou de uma atividade. No fim do card, "Importar canvas do projeto" lê um .docx, .pptx, .pdf ou .txt (ou texto colado) e preenche Objetivo (descrição), Prazos (atividades, sem as datas), Características dos produtos, Escopo e Não escopo.
 - **Exportar:** baixa uma cópia de segurança em JSON. Vale fazer uma vez por semana.
 
 ## Configuração
