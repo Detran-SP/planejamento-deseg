@@ -37,6 +37,8 @@ button{cursor:pointer}
 #menu[hidden]{display:none}
 #menu button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:9px 10px;border-radius:6px;font-size:14px;color:#262626}
 #menu button:hover,#menu button:focus-visible{background:#f1f1f1}
+#menu button[hidden]{display:none}
+.mw [aria-expanded="true"]::after{display:none}
 #menu svg{width:18px;height:18px;fill:#404040}
 #msg{margin:0;font-size:12px;color:var(--mut)}
 #msg:empty{display:none}
@@ -252,8 +254,8 @@ function range(){
 function cfgDoc(){const c=S.cfg||{};const r=range();return{start:r.start,end:isDate(c.end)?c.end:r.end,holidays:r.holidays}}
 
 function setMsg(t,bad){const m=$('msg');m.textContent=t||'';m.className=bad?'bad':''}
-function baseMsg(){return RO?'Modo de consulta: só o chefe de divisão edita o planejamento.':''}
-function flash(t,bad){setMsg(t,bad);clearTimeout(flashT);flashT=setTimeout(()=>{if($('msg').textContent===t)setMsg(baseMsg())},4500)}
+function baseMsg(){return ''}
+function flash(t,bad){if(!bad)return;setMsg(t,bad);clearTimeout(flashT);flashT=setTimeout(()=>{if($('msg').textContent===t)setMsg(baseMsg())},4500)}
 function setRO(v){RO=v;document.body.classList.toggle('ro',v);if(v&&brush!=='S'){brush='S';renderPal()}setMsg(baseMsg());schedule()}
 
 /* ---------- paleta ---------- */
@@ -362,7 +364,7 @@ function undo(){
 }
 $('bUndo').onclick=undo;
 function save(path,data,op='set'){
- if(RO||!db){flash('Modo de consulta: a alteração não foi salva.',true);return false}
+ if(RO||!db)return false;
  if(!S.loaded){flash('Aguarde o planejamento terminar de carregar.');return false}
  record(path);
  pend[path]={data,op};
@@ -390,7 +392,7 @@ async function run(path){
 }
 function fail(e){
  const c=e&&e.code;
- if(c==='forbidden'){undoStack.length=0;setRO(true);setMsg('Sem permissão para editar: só o chefe de divisão edita o planejamento.',true)}
+ if(c==='forbidden'){undoStack.length=0;setRO(true)}
  else setMsg('Não foi possível salvar a última alteração. Tente de novo.',true);
 }
 function upd(col,id,patch){const cur=S[col][id];if(!cur)return;const nd={...cur,...patch};delete nd.id;save(col+'/'+id,nd)}
