@@ -50,6 +50,7 @@ button{cursor:pointer}
     <h1>Divisão de Estudos para Segurança no Trânsito</h1>
     <div class="mw"><button id="bMore" type="button" class="ic" data-tip="Mais opções" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M207.86-432Q188-432 174-446.14t-14-34Q160-500 174.14-514t34-14Q228-528 242-513.86t14 34Q256-460 241.86-446t-34 14Zm272 0Q460-432 446-446.14t-14-34Q432-500 446.14-514t34-14Q500-528 514-513.86t14 34Q528-460 513.86-446t-34 14Zm272 0Q732-432 718-446.14t-14-34Q704-500 718.14-514t34-14Q772-528 786-513.86t14 34Q800-460 785.86-446t-34 14Z"/></svg></button>
       <div id="menu" role="menu" hidden>
+        <button id="bImpNew" type="button" role="menuitem" class="edit-only"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M452-202h60v-201l82 82 42-42-156-152-154 154 42 42 84-84v201ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h361l219 219v521q0 24-18 42t-42 18H220Zm331-554v-186H220v680h520v-494H551ZM220-820v186-186 680-680Z"/></svg>Novo projeto a partir do canvas</button>
         <button id="bExp" type="button" role="menuitem"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-313 287-506l43-43 120 120v-371h60v371l120-120 43 43-193 193ZM220-160q-24 0-42-18t-18-42v-143h60v143h520v-143h60v143q0 24-18 42t-42 18H220Z"/></svg>Exportar</button>
         <button id="bPwd" type="button" role="menuitem" hidden><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M232-432q-20-20-20-48t20-48q20-20 48-20t48 20q20 20 20 48t-20 48q-20 20-48 20t-48-20Zm48 192q-100 0-170-70T40-480q0-100 70-170t170-70q72 0 126 34t85 103h356l113 113-167 153-88-64-88 64-75-60h-51q-25 60-78.5 98.5T280-240Zm0-60q58 0 107-38.5t63-98.5h114l54 45 88-63 82 62 85-79-51-51H450q-12-56-60-96.5T280-660q-75 0-127.5 52.5T100-480q0 75 52.5 127.5T280-300Z"/></svg>Alterar senha</button>
         <button id="bOut" type="button" role="menuitem" hidden><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h299v60H180v600h299v60H180Zm486-185-43-43 102-102H360v-60h363L621-612l43-43 176 176-174 174Z"/></svg>Sair</button>
@@ -162,7 +163,15 @@ body.selmode .trk[data-a]{cursor:cell}
 .dp{border:1px solid #404040;background:#E6E6E6;color:#404040;border-radius:999px;font-size:12px;line-height:16px;padding:1px 10px;text-align:left}
 .dp:hover{background:#d9d9d9}
 .notes{margin-top:18px;padding-top:12px;border-top:1px solid #e3e3e3}
-.nt h4{margin:12px 0 2px;font-size:13px}
+.ng{margin-top:10px}.ng h4.q{margin:14px 0 2px;font-size:12px;font-weight:700;color:#404040;text-transform:uppercase;letter-spacing:.02em}
+.nt h5{margin:8px 0 2px;font-size:13px}
+.cv{margin:0;font-size:12px;color:var(--mut)}
+.box.wide{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.ilist{list-style:none;margin:4px 0 0;padding:0;max-height:220px;overflow:auto;border:1px solid #e2e2e2;border-radius:6px}
+.ilist li{padding:4px 8px;border-bottom:1px solid #f0f0f0;font-size:13px}.ilist li:last-child{border:0}
+.ilist label{display:flex;gap:8px;align-items:flex-start}
+#impPrev p{margin:8px 0 2px;font-size:13px}
+#impPaste summary{cursor:pointer;font-size:13px;font-weight:600;color:#555;margin:6px 0}
 .nt p{margin:0;white-space:pre-wrap;font-size:13px;color:#333}
 .nt textarea{display:block;width:100%;border:1px solid transparent;border-radius:6px;padding:4px 6px;margin-left:-6px;font-size:13px;color:#333;resize:vertical;background:none}
 .nt textarea:hover{border-color:#ddd}.nt textarea:focus{border-color:#c9c9c9;background:#fff}
@@ -493,6 +502,7 @@ $('bProj').onclick=()=>{
  const id=uid('p'),order=Math.max(-1,...Object.values(S.projects).filter(p=>!p.done).map(p=>num(p.order)))+1;
  if(save('projects/'+id,{name:'Novo projeto',order,done:false,desc:''})){open={pid:id,focusName:true};schedule()}
 };
+$('bImpNew').onclick=()=>{if(!RO)openImport(null)};
 $('bExp').onclick=()=>{
  const data={exportado_em:new Date().toISOString(),configuracao:cfgDoc(),projetos:projList().map(p=>({...p,atividades:actsOf(p.id),entregas:delsOf(p.id)}))};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='planejamento_DESEG_'+TODAY+'.json';
@@ -518,9 +528,11 @@ function actCard(a,i,n,dis){
  ${dls.length?`<div class="dpl">${dls.map(d=>`<button type="button" class="dp" data-del="${esc(d.id)}" title="${esc(br(d.date))}">${esc(d.text)}</button>`).join('')}</div>`:''}
  ${dis?'':'<button type="button" class="lnk" data-rm="1">Excluir atividade</button>'}
 </div>`}
-const NOTES=[['caracteristicas','Características do produto'],['escopo','Escopo'],['naoEscopo','Não escopo']];
 function notesHTML(p,dis){
- return NOTES.filter(([k])=>String(p[k]||'').trim()).map(([k,t])=>`<div class="nt"><h4>${t}</h4>${dis?`<p>${esc(p[k])}</p>`:`<textarea id="cp-${k}" aria-label="${t}" rows="${Math.min(14,String(p[k]).split('\n').length+1)}">${esc(p[k])}</textarea>`}</div>`).join('');
+ const meta=p.canvas&&(p.canvas.codigo||p.canvas.versao)?`<p class="cv">Canvas${p.canvas.codigo?' '+esc(p.canvas.codigo):''}${p.canvas.versao?' · '+esc(p.canvas.versao):''}</p>`:'';
+ const g=NOTE_GROUPS.map(([q,ks])=>{const its=ks.filter(k=>String(p[k]||'').trim());if(!its.length)return'';
+  return `<div class="ng"><h4 class="q">${q}</h4>${its.map(k=>`<div class="nt"><h5>${LABEL[k]}</h5>${dis?`<p>${esc(p[k])}</p>`:`<textarea id="cp-${k}" aria-label="${LABEL[k]}" rows="${Math.min(16,String(p[k]).split('\n').length+1)}">${esc(p[k])}</textarea>`}</div>`).join('')}</div>`}).join('');
+ return g?meta+g:'';
 }
 function renderCard(){
  const el=$('card');
@@ -582,109 +594,205 @@ $('card').addEventListener('click',e=>{
 });
 
 
-/* ---------- importação do canvas do projeto ---------- */
+/* ---------- importação do canvas do projeto (modelo DESEG_CanvasPesquisas) ---------- */
 const libs={};
 function lib(url,name){return libs[url]||(libs[url]=new Promise((ok,ko)=>{if(window[name])return ok(window[name]);const s=document.createElement('script');s.src=url;s.onload=()=>window[name]?ok(window[name]):ko(new Error('biblioteca'));s.onerror=()=>{delete libs[url];ko(new Error('Não foi possível carregar o leitor de arquivos.'))};document.head.appendChild(s)}))}
 const nrm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
-const HEADS=[['naoEscopo',/^(NAO[\s-]*ESCOPO|FORA DO ESCOPO)\b/],['objetivo',/^OBJETIVOS?\b/],['caracteristicas',/^CARACTERISTICAS?\b/],['escopo',/^ESCOPO\b/],['prazos',/^(PRAZOS?|CRONOGRAMA)\b/]];
-const OTHER=/^(PROJETO|NOME DO PROJETO|GERENTE|RESPONSAVE(L|IS)|JUSTIFICATIVAS?|BENEFICIOS?|REQUISITOS?|PARTES INTERESSADAS|STAKEHOLDERS?|EQUIPES?|PREMISSAS?|RESTRICOES?|RISCOS?|CUSTOS?|ORCAMENTO|ENTREGAS?|GRUPOS? DE ENTREGAS?|METAS?|PRODUTOS?|CANVAS.*|OBSERVACOES?|CONTEXTO|PROBLEMA|PUBLICO[- ]ALVO|INDICADORES?)\s*:?$/;
-const HDRW=/^(ATIVIDADES?|ETAPAS?|TAREFAS?|PRAZOS?|DATAS?|ENTREGAS?|INICIO|FIM|TERMINO|RESPONSAVE(L|IS)|MES|MESES|SEMANAS?)$/;
-const MESES='jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez|janeiro|fevereiro|marco|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro';
-function headOf(line){
- const n=nrm(line).replace(/^[\d.)\-–•*\s]+/,'');
- if(n.length>70)return null;
+/* campos do canvas, na ordem das perguntas do modelo */
+const FIELDS=[
+ ['objetivo','Objetivo',/^OBJETIVOS?\b/],
+ ['justTecnica','Justificativa técnica',/^JUSTIFICATIVA( TECNICA)?\b(?! ESTRATEGICA)/],
+ ['justEstrategica','Justificativa estratégica',/^JUSTIFICATIVA ESTRATEGICA\b/],
+ ['beneficios','Benefícios',/^BENEFICIOS?\b/],
+ ['caracteristicas','Características dos produtos',/^CARACTERISTICAS?\b/],
+ ['naoEscopo','Não escopo',/^(NAO[\s-]*ESCOPO|FORA DO ESCOPO)\b/],
+ ['escopo','Escopo',/^ESCOPO\b/],
+ ['bases','Bases de dados',/^BASES? DE DADOS\b/],
+ ['metodos','Métodos',/^(METODOS?|METODOLOGIA)\b/],
+ ['riscos','Riscos',/^RISCOS?\b/],
+ ['prazos','Prazos',/^(PRAZOS?|CRONOGRAMA)\b/],
+ ['stakeholders','Stakeholders',/^(STAKEHOLDERS?|PARTES INTERESSADAS)\b/]];
+const NOTE_GROUPS=[['Por que fazer?',['justTecnica','justEstrategica','beneficios']],['O que fazer?',['caracteristicas','escopo','naoEscopo']],['Como fazer?',['bases','metodos']],['O que pode acontecer?',['riscos']],['Quem está envolvido?',['stakeholders']]];
+const LABEL=Object.fromEntries(FIELDS.map(([k,t])=>[k,t]));
+function fieldOf(line){
+ const n=nrm(line).replace(/^[\d.)\-–•*\s]+/,'');if(!n||n.length>60)return null;
  const key=n.split(':')[0].trim();
- for(const [k,re] of HEADS)if(re.test(key)&&(key.length<=40))return k;
- if(OTHER.test(key)||(/:$/.test(n)&&n===n.toUpperCase()&&key.length<=40&&/[A-Z]{3}/.test(key)))return 'outro';
+ for(const [k,,re] of FIELDS)if(re.test(key))return k;
  return null;
 }
-function parseCanvas(txt){
+const EMPTY=s=>{const t=String(s).replace(/[\s.…\[\]]/g,'');return !t};
+/* texto de uma caixa, preservando listas e níveis */
+function fmtParas(paras){
+ const out=[];
+ for(const p of paras){
+  const raw=p.text.replace(/\u00a0/g,' ');
+  if(!raw.trim()||EMPTY(raw)){if(out.length&&out[out.length-1]!=='')out.push('');continue}
+  const tabs=(raw.match(/^\t*/)||[''])[0].length;
+  const ind='  '.repeat((p.lvl||0)+tabs);
+  out.push(raw.replace(/^\t+/,'').split('\n').map((l,i)=>(i?ind+(p.bullet?'  ':''):ind+(p.bullet?'• ':''))+l.trim()).join('\n'));
+ }
+ while(out.length&&out[out.length-1]==='')out.pop();
+ return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+/* Prazos: cada linha vira uma atividade; a duração ou data do canvas vai para a descrição, não para o prazo */
+const MESES_RE='janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro';
+function parsePrazos(lines){
+ const items=[];
+ for(let l of lines){
+  l=String(l).replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+  if(!l||EMPTY(l))continue;
+  if(items.length&&(/^[a-zà-ú(]/.test(l)||/[^:]\s$/.test(items[items.length-1].t+' ')&&/^\(?\d+\s*horas?\)?$/i.test(l)))items[items.length-1].t+=' '+l;
+  else items.push({t:l});
+ }
+ const acts=[];let skipNext=false;
+ for(const {t:raw} of items){
+  let t=raw.replace(/^[+\-–•*·\s]+/,'').trim();
+  if(skipNext){skipNext=false;if(!/:/.test(t)&&!/\d+\s*dias?/i.test(t))continue}
+  const n=nrm(t);
+  if(/^TOTAL\b/.test(n))continue;
+  if(/^\(.*\)$/.test(t))continue;
+  if(/:$/.test(t)){if(/^(PREVISAO|INICIO|PRAZO|DATA|\d+ SEMANAS?)/.test(n))skipNext=true;continue}
+  let name=t,info='',m;
+  if((m=t.match(/^(.*?)\s*:\s*(\d+\s*dias?(?:\s+[uú]teis)?(?:\s*\(\s*\d+\s*horas?\s*\))?)\s*\.?$/i))){name=m[1];info='Duração prevista no canvas: '+m[2].replace(/\s+/g,' ')}
+  else if((m=t.match(/^(.*?)\s*:\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*\.?$/))){name=m[1];info='Data prevista no canvas: '+m[2]}
+  else if((m=t.match(new RegExp('^(.*?)\\s*:\\s*((?:at[eé]|em|a partir de|in[ií]cio em)\\s+(?:'+MESES_RE+'|\\d)[^:]*)$','i')))){name=m[1];info='Prazo no canvas: '+m[2].replace(/[.;]+$/,'')}
+  else if((m=t.match(/^(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*[–—-]\s*(.+)$/))){name=m[2];info='Data prevista no canvas: '+m[1]}
+  else if((m=t.match(new RegExp('^((?:'+MESES_RE+')|semanas?\\s*\\d+(?:\\s*(?:e|a)\\s*\\d+)?|etapas?\\s[^:]{1,30})\\s*:\\s*(.+)$','i')))){name=m[2];info='Período no canvas: '+m[1]}
+  name=name.replace(/[\s;.,:]+$/,'').replace(/\s+([–—-])\s+/g,' $1 ').replace(/\s{2,}/g,' ').trim();
+  if(name.length<2||!/[A-Za-zÀ-ú]/.test(name))continue;
+  name=name.charAt(0).toUpperCase()+name.slice(1);
+  if(name.length>140)name=name.slice(0,137).replace(/\s+\S*$/,'')+'…';
+  acts.push({name,info});
+ }
+ const seen=new Set();return acts.filter(a=>{const k=nrm(a.name);if(seen.has(k))return false;seen.add(k);return true});
+}
+/* lê o PowerPoint do canvas: um produto por slide */
+async function readPptx(buf){
+ const Z=await lib('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','JSZip');const zip=await Z.loadAsync(buf);
+ const xml=async p=>{const f=zip.file(p);return f?new DOMParser().parseFromString(await f.async('text'),'application/xml'):null};
+ const PN='http://schemas.openxmlformats.org/presentationml/2006/main',AN='http://schemas.openxmlformats.org/drawingml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const pres=await xml('ppt/presentation.xml'),rels=await xml('ppt/_rels/presentation.xml.rels');
+ const tgt={};if(rels)for(const r of rels.getElementsByTagName('Relationship'))tgt[r.getAttribute('Id')]=r.getAttribute('Target');
+ let order=pres?[...pres.getElementsByTagNameNS(PN,'sldId')].map(s=>'ppt/'+String(tgt[s.getAttributeNS(RN,'id')]||'').replace(/^\.?\/?/,'')).filter(p=>/slides\/slide\d+\.xml$/.test(p)):[];
+ if(!order.length)order=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);
+ const sz=pres&&pres.getElementsByTagNameNS(PN,'sldSz')[0],SW=+(sz?.getAttribute('cx')||9906000),SH=+(sz?.getAttribute('cy')||6858000);
+ const out=[];
+ for(let i=0;i<order.length;i++){
+  const d=await xml(order[i]);if(!d)continue;
+  const shapes=[...d.getElementsByTagNameNS(PN,'sp')].map(sp=>{
+   const xf=[...sp.getElementsByTagNameNS(AN,'xfrm')][0],off=xf&&xf.getElementsByTagNameNS(AN,'off')[0],ext=xf&&xf.getElementsByTagNameNS(AN,'ext')[0];
+   const nv=sp.getElementsByTagNameNS(PN,'cNvPr')[0];
+   const paras=[...sp.getElementsByTagNameNS(AN,'p')].map(p=>{
+    const pPr=p.getElementsByTagNameNS(AN,'pPr')[0];let text='';
+    for(const c of p.childNodes){if(c.localName==='r'||c.localName==='fld')text+=[...c.getElementsByTagNameNS(AN,'t')].map(t=>t.textContent).join('');else if(c.localName==='br')text+='\n'}
+    const bullet=!!pPr&&(pPr.getElementsByTagNameNS(AN,'buChar').length+pPr.getElementsByTagNameNS(AN,'buAutoNum').length)>0;
+    return{text,lvl:+(pPr?.getAttribute('lvl')||0),bullet};
+   });
+   return{name:nv?.getAttribute('name')||'',x:+(off?.getAttribute('x')||0),y:+(off?.getAttribute('y')||0),w:+(ext?.getAttribute('cx')||0),paras};
+  });
+  out.push({n:i+1,hidden:d.documentElement.getAttribute('show')==='0',...canvasOf(shapes,SW,SH)});
+ }
+ return out;
+}
+function canvasOf(shapes,SW,SH){
+ const r={fields:{},rawPrazos:[],title:'',code:'',version:'',old:false};
+ for(const s of shapes){
+  const ps=s.paras.filter(p=>p.text.trim());if(!ps.length)continue;
+  const first=ps[0].text.trim(),all=ps.map(p=>p.text.trim()).join(' ');
+  if(nrm(all)==='ANTIGO'){r.old=true;continue}
+  if(/^vers[aã]o\b/i.test(first)){r.version=all;continue}
+  const k=fieldOf(first);
+  if(k){const i=s.paras.indexOf(ps[0]);const body=s.paras.slice(i+1);
+   if(k==='prazos')r.rawPrazos=body.map(p=>p.text);
+   const txt=fmtParas(body);if(txt&&(!r.fields[k]||txt.length>r.fields[k].length))r.fields[k]=txt;continue}
+  if(s.y<SH*0.075){
+   if(s.x>SW*0.85||/^C[OÓ]DIGO DO PROJETO/i.test(first)){const c=all.replace(/^C[OÓ]DIGO DO PROJETO:?\s*/i,'').trim();if(c&&!EMPTY(c)&&c!=='-')r.code=c}
+   else if(s.w>SW*0.3){const t=all.replace(/^NOME DO PROJETO:?\s*/i,'').trim();if(t&&!EMPTY(t))r.title=t}
+  }
+ }
+ r.acts=parsePrazos(r.rawPrazos);
+ r.empty=!r.title&&!r.fields.objetivo;
+ return r;
+}
+/* texto colado ou de .docx, .pdf e .txt: procura os mesmos títulos de campo */
+function parseText(txt){
  const out={},lines=String(txt).replace(/\r/g,'').split('\n');let cur=null;
  for(const raw of lines){
-  const l=raw.trim();
-  const hd=l?headOf(l):null;
-  if(hd){cur=hd;out[cur]=out[cur]||[];const m=l.indexOf(':');if(m>=0&&l.slice(m+1).trim())out[cur].push(l.slice(m+1).trim());continue}
+  const l=raw.trimEnd();const k=l.trim()?fieldOf(l):null;
+  if(k){cur=k;out[cur]=out[cur]||[];const m=l.indexOf(':');if(m>=0&&l.slice(m+1).trim())out[cur].push(l.slice(m+1).trim());continue}
   if(cur)out[cur].push(l);
  }
- const text=k=>(out[k]||[]).join('\n').replace(/\n{3,}/g,'\n\n').trim();
- const acts=[],seen=new Set();
- for(let l of (out.prazos||[])){
-  for(let s of l.split('\t')){
-   s=s.replace(/^[\s\-–—•*·▪●]+/,'').replace(/^\d{1,2}[.)]\s+/,'');
-   s=s.replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g,'').replace(/\b\d{4}-\d{2}-\d{2}\b/g,'').replace(new RegExp('\\b('+MESES+')\\.?(\\s*(\\/|de)\\s*\\d{2,4})?\\b','gi'),m=>/\d/.test(m)?'':m);
-   s=s.replace(new RegExp('\\b\\d{1,2}\\s+de\\s+('+MESES+')(\\s+de\\s+\\d{4})?\\b','gi'),'').replace(/\(\s*(at[eé]|prazo|data)?\s*:?\s*\)/gi,'');
-   s=s.replace(/\b(at[eé]|prazo|data|in[ií]cio|fim)\s*:?\s*$/i,'').replace(/[\s\-–—:|,;(\[]+$/,'').replace(/^[\s\-–—:|,;)\]]+/,'').trim();
-   if(s.length<2||HDRW.test(nrm(s))||!/[A-Za-zÀ-ú]/.test(s))continue;
-   const key=nrm(s);if(seen.has(key))continue;seen.add(key);acts.push(s);
-  }
- }
- return{objetivo:text('objetivo'),caracteristicas:text('caracteristicas'),escopo:text('escopo'),naoEscopo:text('naoEscopo'),acts};
+ const fields={};for(const k in out){const t=out[k].join('\n').replace(/\n{3,}/g,'\n\n').trim();if(t&&!EMPTY(t))fields[k]=t}
+ return{fields,acts:parsePrazos(out.prazos||[]),title:'',code:'',version:''};
 }
-async function textFromFile(f){
+async function textFromFile(f,buf){
  const ext=(f.name.split('.').pop()||'').toLowerCase();
  if(ext==='txt'||ext==='md')return f.text();
- const buf=await f.arrayBuffer();
  if(ext==='docx'){const m=await lib('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js','mammoth');return (await m.extractRawText({arrayBuffer:buf})).value.replace(/\n\n/g,'\n')}
- if(ext==='pptx'){
-  const Z=await lib('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','JSZip');const zip=await Z.loadAsync(buf);
-  const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);
-  const parts=[];
-  for(const n of names){
-   const x=new DOMParser().parseFromString(await zip.file(n).async('text'),'application/xml');
-   const shapes=[...x.getElementsByTagNameNS('*','sp'),...x.getElementsByTagNameNS('*','graphicFrame')].map(sp=>{
-    const off=sp.getElementsByTagNameNS('*','off')[0],ext2=sp.getElementsByTagNameNS('*','ext')[0];
-    const paras=[...sp.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).filter(s=>s.trim());
-    return{x:+(off?.getAttribute('x')||0),y:+(off?.getAttribute('y')||0),w:+(ext2?.getAttribute('cx')||0),text:paras.join('\n')};
-   }).filter(s=>s.text.trim());
-   const used=new Set();
-   for(const s of shapes){
-    if(used.has(s))continue;used.add(s);
-    let t=s.text;
-    if(headOf(s.text.split('\n')[0])&&s.text.split('\n').length===1){
-     const below=shapes.filter(o=>!used.has(o)&&o.y>s.y&&!headOf(o.text.split('\n')[0])&&o.x<s.x+Math.max(s.w,1)&&o.x+Math.max(o.w,1)>s.x).sort((a,b)=>a.y-b.y)[0];
-     if(below){used.add(below);t+='\n'+below.text}
-    }
-    parts.push(t);
-   }
-  }
-  return parts.join('\n\n');
- }
  if(ext==='pdf'){
   const P=await lib('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','pdfjsLib');
   P.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   const doc=await P.getDocument({data:buf}).promise;const out=[];
-  for(let i=1;i<=doc.numPages;i++){
-   const tc=await (await doc.getPage(i)).getTextContent();const rows=new Map();
+  for(let i=1;i<=doc.numPages;i++){const tc=await (await doc.getPage(i)).getTextContent();const rows=new Map();
    for(const it of tc.items){if(!it.str.trim())continue;const y=Math.round(it.transform[5]/3)*3;if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it)}
-   [...rows.entries()].sort((a,b)=>b[0]-a[0]).forEach(([,its])=>out.push(its.sort((a,b)=>a.transform[4]-b.transform[4]).map(t=>t.str).join(' ')));
-  }
+   [...rows.entries()].sort((a,b)=>b[0]-a[0]).forEach(([,its])=>out.push(its.sort((a,b)=>a.transform[4]-b.transform[4]).map(t=>t.str).join(' ')))}
   return out.join('\n');
  }
- throw new Error('Formato não suportado. Use .docx, .pptx, .pdf ou .txt.');
+ throw new Error('Formato não suportado. Use o PowerPoint do canvas (.pptx), .docx, .pdf ou .txt.');
 }
-let impPid=null;
+const sim=(a,b)=>{const A=new Set(nrm(a).split(/\W+/).filter(w=>w.length>2)),B=new Set(nrm(b).split(/\W+/).filter(w=>w.length>2));let n=0;A.forEach(w=>B.has(w)&&n++);return n/Math.max(1,Math.min(A.size,B.size))};
+let imp=null;
 function openImport(pid){
- impPid=pid;dlgCur=null;
- $('dlg').innerHTML=`<form class="box" id="impF"><h3>Importar canvas do projeto</h3>
- <label class="f">Arquivo do canvas (.docx, .pptx, .pdf ou .txt)<input type="file" id="impFile" accept=".docx,.pptx,.pdf,.txt,.md"></label>
- <label class="f">Texto do canvas<textarea id="impText" rows="9" placeholder="Ou cole aqui o texto do canvas"></textarea></label>
+ imp={pid,slides:null,cur:null};dlgCur=null;
+ const p=pid&&S.projects[pid];
+ $('dlg').innerHTML=`<form class="box wide" id="impF"><h3>${p?'Importar canvas para “'+esc(p.name)+'”':'Novo projeto a partir do canvas'}</h3>
+ <label class="f">Arquivo do canvas (PowerPoint do modelo DESEG, ou .docx, .pdf, .txt)<input type="file" id="impFile" accept=".pptx,.docx,.pdf,.txt,.md"></label>
+ <div id="impSlides"></div>
+ <details id="impPaste"><summary>Ou colar o texto do canvas</summary><textarea id="impText" rows="7" placeholder="Cole aqui o texto, com os títulos dos campos (OBJETIVO, ESCOPO, PRAZOS…)"></textarea></details>
  <div id="impPrev"></div>
- <div class="bt"><button type="submit" class="pri">Importar</button><button type="button" id="iCancel">Cancelar</button></div></form>`;
+ <div class="bt"><button type="submit" class="pri" id="impGo" disabled>Importar</button><button type="button" id="iCancel">Cancelar</button></div></form>`;
  $('dlg').hidden=false;
- const prev=()=>{const r=parseCanvas($('impText').value);const f=[r.objetivo&&'objetivo',r.caracteristicas&&'características dos produtos',r.escopo&&'escopo',r.naoEscopo&&'não escopo'].filter(Boolean);
-  $('impPrev').textContent=$('impText').value.trim()?(f.length||r.acts.length?`Encontrado: ${f.join(', ')||'nenhum campo de texto'}; ${r.acts.length} ${r.acts.length===1?'atividade':'atividades'} em Prazos.`:'Nenhum dos campos Objetivo, Características dos produtos, Escopo, Não escopo ou Prazos foi encontrado.'):''};
- $('impText').addEventListener('input',prev);
- $('impFile').addEventListener('change',async()=>{const f=$('impFile').files[0];if(!f)return;$('impPrev').textContent='Lendo o arquivo…';try{$('impText').value=await textFromFile(f);prev()}catch(e){$('impPrev').textContent=(e&&e.message)||'Não foi possível ler o arquivo.'}});
+ $('impText').addEventListener('input',()=>{imp.cur=$('impText').value.trim()?parseText($('impText').value):null;$('impSlides').innerHTML='';preview()});
+ $('impFile').addEventListener('change',async()=>{
+  const f=$('impFile').files[0];if(!f)return;$('impPrev').textContent='Lendo o arquivo…';$('impSlides').innerHTML='';imp.cur=null;
+  try{
+   const buf=await f.arrayBuffer();
+   if(/\.pptx$/i.test(f.name)){
+    imp.slides=(await readPptx(buf)).filter(s=>!s.empty);
+    if(!imp.slides.length){$('impPrev').textContent='Nenhum slide preenchido foi encontrado neste arquivo.';return}
+    let best=0;if(p){let bs=-1;imp.slides.forEach((s,i)=>{const v=sim(p.name,s.title||'')+(s.old?-0.5:0);if(v>bs){bs=v;best=i}})}else best=imp.slides.findIndex(s=>!s.old&&!s.hidden);if(best<0)best=0;
+    $('impSlides').innerHTML=`<label class="f">Produto do canvas (um por slide)<select id="impSlide">${imp.slides.map((s,i)=>`<option value="${i}"${i===best?' selected':''}>Slide ${s.n}${s.code?' · '+esc(s.code):''} · ${esc(s.title||'(sem título)')}${s.version?' · '+esc(s.version):''}${s.old?' · antigo':''}${s.hidden?' · oculto':''}</option>`).join('')}</select></label>`;
+    $('impSlide').addEventListener('change',()=>{imp.cur=imp.slides[+$('impSlide').value];preview()});
+    imp.cur=imp.slides[best];
+   }else{const t=await textFromFile(f,buf);$('impText').value=t;$('impPaste').open=true;imp.cur=parseText(t)}
+   preview();
+  }catch(e){$('impPrev').textContent=(e&&e.message)||'Não foi possível ler o arquivo.'}
+ });
+}
+function preview(){
+ const c=imp&&imp.cur;$('impGo').disabled=true;
+ if(!c){$('impPrev').textContent='';return}
+ const found=FIELDS.filter(([k])=>k!=='prazos'&&c.fields[k]).map(([,t])=>t);
+ if(!found.length&&!c.acts.length){$('impPrev').textContent='Nenhum campo do canvas foi encontrado.';return}
+ const p=imp.pid&&S.projects[imp.pid],have=new Set(p?actsOf(p.id).map(a=>nrm(a.name)):[]);
+ $('impPrev').innerHTML=`${c.title?`<p><b>Projeto:</b> ${esc(c.title)}${c.code?' ('+esc(c.code)+')':''}</p>`:''}
+ <p><b>Campos encontrados:</b> ${found.map(esc).join(', ')||'nenhum'}.${c.fields.objetivo?' O objetivo vai para a descrição do projeto.':''}</p>
+ <p><b>Atividades dos Prazos</b> (o prazo não é importado):</p>
+ ${c.acts.length?`<ul class="ilist">${c.acts.map((a,i)=>`<li><label><input type="checkbox" data-ia="${i}"${have.has(nrm(a.name))?' disabled':' checked'}> ${esc(a.name)}${a.info?` <span class="mut">(${esc(a.info.replace(/^.*?: /,''))})</span>`:''}${have.has(nrm(a.name))?' <span class="mut">já existe</span>':''}</label></li>`).join('')}</ul>`:'<p class="mut">Nenhuma atividade encontrada em Prazos.</p>'}`;
+ $('impGo').disabled=false;
 }
 function doImport(){
- const p=S.projects[impPid];if(!p||RO)return;
- const r=parseCanvas($('impText').value);
- if(!r.objetivo&&!r.caracteristicas&&!r.escopo&&!r.naoEscopo&&!r.acts.length){$('impPrev').textContent='Nada para importar: nenhum dos campos foi encontrado no texto.';return}
- const patch={};if(r.objetivo)patch.desc=r.objetivo;for(const k of ['caracteristicas','escopo','naoEscopo'])if(r[k])patch[k]=r[k];
- if(Object.keys(patch).length)upd('projects',p.id,patch);
- const as=actsOf(p.id),have=new Set(as.map(a=>nrm(a.name)));let order=as.length?num(as[as.length-1].order)+1:Math.max(0,...Object.values(S.acts).map(a=>num(a.order)))+1;
- let n=0;for(const name of r.acts){if(have.has(nrm(name)))continue;save('acts/'+uid('a'),{pid:p.id,name,order:order++,deadline:'',done:false,desc:'',marks:{}});n++}
- closeDlg();flash(`Canvas importado: ${n} ${n===1?'atividade nova':'atividades novas'}.`);
+ const c=imp&&imp.cur;if(!c||RO)return;
+ const sel=[...$('dlg').querySelectorAll('[data-ia]')].filter(x=>x.checked&&!x.disabled).map(x=>c.acts[+x.dataset.ia]);
+ const patch={};for(const [k] of FIELDS){if(k==='prazos'||k==='objetivo')continue;if(c.fields[k])patch[k]=c.fields[k]}
+ if(c.fields.objetivo)patch.desc=c.fields.objetivo;
+ if(c.code||c.version)patch.canvas={codigo:c.code||'',versao:c.version||''};
+ let pid=imp.pid;
+ if(pid&&S.projects[pid])upd('projects',pid,patch);
+ else{pid=uid('p');const order=Math.max(-1,...Object.values(S.projects).filter(p=>!p.done).map(p=>num(p.order)))+1;if(!save('projects/'+pid,{name:c.title||'Projeto do canvas',order,done:false,desc:'',...patch}))return}
+ const as=actsOf(pid);let order=as.length?num(as[as.length-1].order)+1:Math.max(0,...Object.values(S.acts).map(a=>num(a.order)))+1;
+ for(const a of sel)save('acts/'+uid('a'),{pid,name:a.name,order:order++,deadline:'',done:false,desc:a.info||'',marks:{}});
+ closeDlg();openCard(pid,null);
 }
 
 /* ---------- popup de entrega ---------- */

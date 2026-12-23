@@ -13,7 +13,8 @@ O código deste repositório é público. Os dados **não ficam aqui**: ficam nu
 - **Projetos:** a seta ao lado do nome recolhe ou expande (recolhido, a linha do projeto mostra a sombra dos dias marcados); as setas ↑ e ↓ mudam a ordem.
 - **Dias:** o próximo mês aparece ao rolar até o fim, ou pelo botão "+ mês". Clique no número do dia para marcar feriado.
 - **Entregas:** clique num dia da linha "Entregas" de um projeto e ligue a entrega à atividade que a gerou. No card, as entregas aparecem dentro da atividade.
-- **Card do projeto:** clique no nome do projeto ou de uma atividade. No fim do card, "Importar canvas do projeto" lê um .docx, .pptx, .pdf ou .txt (ou texto colado) e preenche Objetivo (descrição), Prazos (atividades, sem as datas), Características dos produtos, Escopo e Não escopo.
+- **Card do projeto:** clique no nome do projeto ou de uma atividade.
+- **Canvas de pesquisa:** o site lê o PowerPoint do modelo `DESEG_CanvasPesquisas` (um produto por slide). No menu de três pontos, "Novo projeto a partir do canvas" cria o projeto; no fim do card, "Importar canvas do projeto" atualiza um projeto existente. Cada caixa é reconhecida pelo seu título: OBJETIVO vai para a descrição; cada linha de PRAZOS vira uma atividade (a duração ou data fica na descrição da atividade, sem preencher o prazo); os demais campos (justificativas, benefícios, características dos produtos, escopo, não escopo, bases de dados, métodos, riscos e stakeholders) aparecem no card agrupados pelas perguntas do canvas. Antes de importar, dá para escolher o slide e desmarcar atividades. Também aceita .docx, .pdf, .txt ou texto colado com os mesmos títulos.
 - **Exportar:** baixa uma cópia de segurança em JSON. Vale fazer uma vez por semana.
 
 ## Configuração
